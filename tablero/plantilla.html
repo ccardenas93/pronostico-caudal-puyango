@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pronóstico de caudal del río Puyango en H0591</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f7;--surface-1:#fcfcfb;--text-primary:#0b0b0b;--text-secondary:#52514e;--text-muted:#898781;
+--grid:#e1e0d9;--axis:#c3c2b7;--border:rgba(11,11,11,.10);--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--red:#e34948;
+--good:#0ca30c;--warning:#fab219;--serious:#ec835a;--critical:#d03b3b;--vacio:#e9e8e2;--wash:rgba(11,11,11,.05);--suave:#bcd6f6;
+--seq0:#eef4fd;--seq1:#9ec5f4;--seq2:#3987e5;--seq3:#1c5cab;--seq4:#0d366b}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--page:#0d0d0d;--surface-1:#1a1a19;--text-primary:#f0efec;--text-secondary:#c3c2b7;--text-muted:#898781;
+--grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--red:#e66767;--vacio:#242422;--wash:rgba(255,255,255,.06);--suave:#1d3f6e;
+--seq0:#20252c;--seq1:#104281;--seq2:#256abf;--seq3:#5598e7;--seq4:#cde2fb}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0d0d0d;--surface-1:#1a1a19;--text-primary:#f0efec;--text-secondary:#c3c2b7;--text-muted:#898781;
+--grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--red:#e66767;--vacio:#242422;--wash:rgba(255,255,255,.06);--suave:#1d3f6e;
+--seq0:#20252c;--seq1:#104281;--seq2:#256abf;--seq3:#5598e7;--seq4:#cde2fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text-primary);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 56px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:15px;font-weight:650;margin:0}
+.sub{color:var(--text-secondary);margin:0;font-size:13px}
+button,select{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:4px 9px}
+button{cursor:pointer}button:hover{background:var(--wash)}
+.estado{margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:var(--text-secondary)}
+.estado li{display:flex;gap:8px;align-items:baseline;margin:2px 0}
+.estado li.alerta{color:var(--text-primary)}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;flex:none;transform:translateY(2px)}
+.ico.ok{background:var(--good)}.ico.aviso{background:var(--warning);color:#0b0b0b}.ico.serio{background:var(--serious)}.ico.critico{background:var(--critical)}
+nav{display:flex;gap:2px;margin:18px 0 26px;border-bottom:1px solid var(--grid);flex-wrap:wrap}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:var(--text-secondary);font-size:14px}
+nav button[aria-selected="true"]{color:var(--text-primary);border-bottom-color:var(--text-primary);font-weight:600}
+.vista{display:none}.vista.activa{display:block}
+.titular{font-size:26px;line-height:1.2;font-weight:650;margin:0 0 6px;max-width:30ch;letter-spacing:-.01em}
+.bajada{color:var(--text-secondary);margin:0 0 18px;max-width:86ch}
+.filtros{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:0 0 18px}
+.filtros label{display:flex;gap:6px;align-items:center;color:var(--text-secondary);font-size:13px}
+.cifras{display:flex;flex-wrap:wrap;gap:8px 36px;align-items:flex-end;margin:0 0 6px}
+.cifra .k{color:var(--text-secondary);font-size:13px}
+.cifra .v{font-size:34px;font-weight:650;line-height:1.15}
+.cifra .v small{font-size:14px;font-weight:400;color:var(--text-secondary)}
+.cifra .d{color:var(--text-secondary);font-size:13px}
+.cifra.menor .v{font-size:22px;color:var(--text-secondary)}
+.cifras.viejo .cifra .v{color:var(--text-muted)}
+.refs{color:var(--text-secondary);font-size:13px;margin:0 0 22px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 32px}
+.span2{grid-column:1/-1}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.titular{font-size:22px}}
+figure{margin:0;min-width:0}
+figcaption{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:4px}
+figcaption h3{margin:0;font-size:16px;font-weight:600}
+figcaption p{margin:2px 0 0;color:var(--text-secondary);font-size:13px;max-width:92ch}
+figcaption button{flex:none;color:var(--text-secondary)}
+.fuente{margin:2px 0 0;color:var(--text-muted);font-size:13px}
+.fuente a{color:inherit}
+.plot{width:100%}.h200{height:200px}.h280{height:280px}.h340{height:340px}.h400{height:400px}.h440{height:440px}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--text-secondary);margin:6px 0}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.tabla{overflow:auto;max-height:340px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{color:var(--text-secondary);font-weight:600;position:sticky;top:0;background:var(--page)}
+th:first-child,td:first-child{text-align:left}
+td.mejor{font-weight:700}
+tr.sel td{background:var(--wash)}
+#caudal-tabla th,#caudal-tabla td{padding:5px 7px}
+.vacio{padding:28px;text-align:center;color:var(--text-secondary)}
+.prosa{max-width:76ch;color:var(--text-secondary)}.prosa h3{color:var(--text-primary);font-size:16px;margin:20px 0 4px}.prosa p{margin:0 0 8px}
+footer{margin-top:40px;color:var(--text-muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Río Puyango en H0591 · pronóstico de caudal</h1><p class="sub" id="subtitulo"></p></div>
+  <button id="b-tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+</header>
+<ul class="estado" id="estado"></ul>
+<nav role="tablist" id="nav"></nav>
+
+<section class="vista" id="v-pron">
+  <h2 class="titular" id="pron-titular"></h2>
+  <p class="bajada" id="pron-bajada"></p>
+  <div class="cifras" id="pron-cifras"></div>
+  <p class="refs" id="pron-refs"></p>
+  <div class="filtros"><label>Modelo <select id="f-modelo"></select></label></div>
+  <div class="grid2">
+    <figure class="span2"><figcaption><div><h3>Caudal observado y pronóstico a tres días</h3><p id="cap-pron"></p></div><button data-tabla="g-pron">Tabla</button></figcaption><div id="g-pron" class="plot h400"></div><div class="tabla" hidden></div><p class="fuente">Fuente: nivel de H0591 en BANADIH y WRF operativo, INAMHI.</p></figure>
+    <div class="filtros span2" style="margin:0">
+      <label>Ciclo del WRF <select id="f-ciclo"></select></label>
+      <label>Día del mapa <select id="f-dia"><option value="0">Día 1</option><option value="1">Día 2</option><option value="2">Día 3</option><option value="t">Tres días</option></select></label>
+    </div>
+    <figure><figcaption><div><h3 id="tit-wrf3h"></h3><p id="cap-wrf3h"></p></div><button data-tabla="g-wrf3h">Tabla</button></figcaption><div id="g-wrf3h" class="plot h340"></div><div class="tabla" hidden></div><p class="fuente">Fuente: WRF operativo del INAMHI.</p></figure>
+    <figure><figcaption><div><h3>Dónde llueve según el WRF</h3><p id="cap-mapa"></p></div></figcaption><div id="g-mapa" class="plot h340"></div><p class="fuente">Fuente: WRF operativo del INAMHI.</p></figure>
+    <figure class="span2"><figcaption><div><h3>Nivel del río en las últimas cinco semanas</h3><p id="cap-nivel"></p></div><button data-tabla="g-nivel">Tabla</button></figcaption><div id="g-nivel" class="plot h280"></div><div class="tabla" hidden></div><p class="fuente">Fuente: sensor automático de H0591, BANADIH, INAMHI.</p></figure>
+  </div>
+</section>
+
+<section class="vista" id="v-archivo">
+  <h2 class="titular" id="arch-titular"></h2>
+  <p class="bajada">Un ciclo está completo cuando tiene los 26 pasos trihorarios de precipitación, temperatura y humedad. Los incompletos se conservan en el inventario pero no entran en los agregados ni en los modelos.</p>
+  <div class="grid2">
+    <figure class="span2"><figcaption><div><h3>Qué días tienen ciclo del WRF</h3><p>Una celda por día; filas por año. Al pasar el cursor se ven los pasos presentes de cada variable.</p></div></figcaption><div class="leyenda" id="arch-ley"></div><div id="g-cal" class="plot h280"></div><p class="fuente">Fuente: archivo histórico y recurso compartido del WRF, INAMHI.</p></figure>
+    <figure><figcaption><div><h3>Días por año según el estado del ciclo</h3><p>Días del calendario.</p></div></figcaption><div class="tabla" id="arch-tabla" style="max-height:none"></div></figure>
+    <figure><figcaption><div><h3>Cuántas horas de nivel válido tiene cada día</h3><p>Horas válidas del sensor de H0591 por día, de 0 a 24. Un día entra en la serie de caudal con 12 o más.</p></div></figcaption><div id="g-cob" class="plot h200"></div><p class="fuente">Fuente: BANADIH, INAMHI.</p></figure>
+  </div>
+</section>
+
+<section class="vista" id="v-lluvia">
+  <h2 class="titular" id="lluvia-titular"></h2>
+  <p class="bajada">Lluvia diaria del píxel del WRF más cercano a la estación frente a la observada, ambas acumuladas de 22h00 a 22h00, hora local.</p>
+  <div class="filtros">
+    <label>Estación <select id="f-est"></select></label>
+    <label>Día de pronóstico <select id="f-diav"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+    <label>Umbral <select id="f-umbral"><option value="1">1 mm</option><option value="10" selected>10 mm</option><option value="20">20 mm</option></select></label>
+    <label>Meses <select id="f-meses"><option value="todos">Todos</option><option value="lluviosa">Enero a mayo</option><option value="seca">Junio a diciembre</option></select></label>
+  </div>
+  <div id="lluvia-cuerpo">
+    <div class="cifras" id="lluvia-cifras" style="margin-bottom:26px"></div>
+    <div class="grid2">
+      <figure><figcaption><div><h3>Cada día, lo pronosticado frente a lo observado</h3><p id="cap-disp"></p></div></figcaption><div id="g-disp" class="plot h340"></div><p class="fuente">Fuente: WRF operativo y BANADIH, INAMHI.</p></figure>
+      <figure><figcaption><div><h3>En qué meses se aparta más</h3><p>Lluvia media diaria de cada mes, mm/día.</p></div><button data-tabla="g-mes">Tabla</button></figcaption><div id="g-mes" class="plot h340"></div><div class="tabla" hidden></div><p class="fuente">Fuente: WRF operativo y BANADIH, INAMHI.</p></figure>
+      <figure class="span2"><figcaption><div><h3>Lluvia diaria observada y pronosticada</h3><p id="cap-serie"></p></div><button data-tabla="g-serie">Tabla</button></figcaption><div id="g-serie" class="plot h280"></div><div class="tabla" hidden></div><p class="fuente">Fuente: WRF operativo y BANADIH, INAMHI.</p></figure>
+      <figure class="span2"><figcaption><div><h3>Métricas por día de pronóstico</h3><p id="cap-lluvia-tabla"></p></div></figcaption><div class="tabla" id="lluvia-tabla" style="max-height:none"></div></figure>
+    </div>
+  </div>
+</section>
+
+<section class="vista" id="v-caudal">
+  <h2 class="titular" id="caudal-titular"></h2>
+  <p class="bajada" id="caudal-nota"></p>
+  <div class="filtros">
+    <label>Horizonte <select id="f-h"><option value="1">1 día</option><option value="2">2 días</option><option value="3">3 días</option></select></label>
+    <label>Período <select id="f-periodo"></select></label>
+    <label>Configuración resaltada <select id="f-cmodelo"></select></label>
+    <label><input type="checkbox" id="f-todas"> Mostrar las demás</label>
+  </div>
+  <div class="grid2">
+    <figure class="span2"><figcaption><div><h3>Caudal observado y pronosticado en la fecha objetivo</h3><p id="cap-ts"></p></div><button data-tabla="g-ts">Tabla</button></figcaption><div id="g-ts" class="plot h400"></div><div class="tabla" hidden></div><p class="fuente">Fuente: elaboración propia con datos del INAMHI.</p></figure>
+    <figure><figcaption><div><h3 id="tit-hab"></h3><p id="cap-hab"></p></div><select id="f-metrica" aria-label="Métrica"><option>NSE</option><option>KGE</option></select></figcaption><div id="g-hab" class="plot h340"></div><p class="fuente">Fuente: elaboración propia con datos del INAMHI.</p></figure>
+    <figure><figcaption><div><h3>Métricas del período</h3><p id="cap-met"></p></div></figcaption><div class="tabla" id="caudal-tabla" style="max-height:none"></div></figure>
+  </div>
+</section>
+
+<section class="vista" id="v-expl">
+  <h2 class="titular" id="expl-titular"></h2>
+  <p class="bajada">Cada barra es la contribución de un predictor al pronóstico (valor SHAP, en m³/s). La suma de todas las contribuciones más el valor base del modelo da el caudal pronosticado.</p>
+  <div class="filtros">
+    <label>Ciclo <select id="f-eciclo"></select></label>
+    <label>Horizonte <select id="f-eh"><option value="1">1 día</option><option value="2">2 días</option><option value="3">3 días</option></select></label>
+    <label>Modelo <select id="f-emodelo"></select></label>
+  </div>
+  <div id="expl-cuerpo">
+    <div class="cifras" id="expl-cifras" style="margin-bottom:26px"></div>
+    <div class="grid2">
+      <figure><figcaption><div><h3>Qué movió este pronóstico</h3><p id="cap-shap"></p></div></figcaption><div class="leyenda" id="shap-ley"></div><div id="g-shap" class="plot h440"></div><p class="fuente">Fuente: elaboración propia.</p></figure>
+      <figure><figcaption><div><h3>Qué predictores pesan más en general</h3><p id="cap-imp"></p></div></figcaption><div class="leyenda" id="imp-ley"></div><div id="g-imp" class="plot h440"></div><p class="fuente">Fuente: elaboración propia.</p></figure>
+      <figure class="span2"><figcaption><div><h3>Predictores del ciclo</h3><p>Valor de cada predictor y su contribución al pronóstico.</p></div></figcaption><div class="tabla" id="expl-tabla"></div></figure>
+    </div>
+  </div>
+</section>
+
+<section class="vista" id="v-acerca"><div class="prosa" id="acerca"></div></section>
+<footer id="pie"></footer>
+</div>
+<script>/*__PLOTLY__*/</script>
+<script>
+"use strict";
+const D = /*__DATOS__*/null;
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, attrs, ...hijos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+  for (const h of hijos) e.append(h);
+  return e;
+}
+const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const DIA = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const pf = s => { const [y, m, d] = s.slice(0, 10).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const fLarga = s => { const d = pf(s); return `${DIA[d.getUTCDay()]} ${d.getUTCDate()} ${MES[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fCorta = s => { const d = pf(s); return `${DIA[d.getUTCDay()]} ${d.getUTCDate()} ${MES[d.getUTCMonth()]}`; };
+const masDias = (s, n) => { const d = pf(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const nf = (v, d = 1) => (v == null || !isFinite(v)) ? "—" : Number(v).toLocaleString("es-EC", { minimumFractionDigits: d, maximumFractionDigits: d });
+const sg = (v, d = 1) => (v == null || !isFinite(v)) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d);
+const media = a => a.reduce((s, v) => s + v, 0) / a.length;
+function conHuecos(f, cols) {
+  const F = [], C = cols.map(() => []);
+  for (let i = 0; i < f.length; i++) {
+    if (i > 0 && masDias(f[i - 1], 1) !== f[i]) { F.push(masDias(f[i - 1], 1)); C.forEach(c => c.push(null)); }
+    F.push(f[i]); cols.forEach((c, k) => C[k].push(c[i]));
+  }
+  return [F, C];
+}
+const dias = n => `${n} día${n > 1 ? "s" : ""}`;
+const ultimo = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return i; return -1; };
+
+Plotly.register({ moduleType: "locale", name: "es", dictionary: {}, format: {
+  days: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], shortDays: DIA,
+  months: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+  shortMonths: MES, date: "%d/%m/%Y", decimal: ",", thousands: "." } });
+const CFG = { displayModeBar: false, responsive: true, locale: "es" };
+
+let T = {};
+function leerTema() {
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  T = { page: v("--page"), ink: v("--text-primary"), ink2: v("--text-secondary"), muted: v("--text-muted"), grid: v("--grid"), axis: v("--axis"), wash: v("--wash"),
+        s1: v("--s1"), s2: v("--s2"), s3: v("--s3"), s4: v("--s4"), red: v("--red"), warning: v("--warning"), critical: v("--critical"), vacio: v("--vacio"), suave: v("--suave"),
+        seq: [[0, v("--seq0")], [0.25, v("--seq1")], [0.5, v("--seq2")], [0.75, v("--seq3")], [1, v("--seq4")]] };
+  T.serie = { o: T.ink, pers: T.muted, clim: T.axis, gb_wrf: T.s1, rf_wrf: T.s2, gb_q: T.s3, rf_q: T.s4 };
+}
+const NOMBRE = Object.assign({ o: "Observado", pers: "Persistencia", clim: "Climatología" }, D.meta.modelos);
+const ORDEN = ["pers", "clim", "rf_q", "gb_q", "rf_wrf", "gb_wrf"];
+const CORTO = { rf_q: "RF, solo caudal", gb_q: "GB, solo caudal", rf_wrf: "RF con WRF", gb_wrf: "GB con WRF" };
+const estrecho = id => document.getElementById(id).clientWidth < 760;
+const rot = (id, k) => estrecho(id) && CORTO[k] || NOMBRE[k];
+const mr = id => estrecho(id) ? 128 : 230;
+const eje = extra => Object.assign({ gridcolor: T.grid, linecolor: T.axis, zerolinecolor: T.axis, tickfont: { color: T.muted, size: 12 }, automargin: true }, extra || {});
+const base = extra => Object.assign({ paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", separators: ",.", showlegend: false,
+  font: { family: 'system-ui,-apple-system,"Segoe UI",sans-serif', size: 13, color: T.ink2 }, margin: { l: 44, r: 16, t: 24, b: 34 },
+  hoverlabel: { bgcolor: T.page, bordercolor: T.axis, font: { color: T.ink, size: 13 } }, barcornerradius: 3, xaxis: eje(), yaxis: eje() }, extra || {});
+const unidad = t => ({ xref: "paper", yref: "paper", x: 0, y: 1, xanchor: "left", yanchor: "bottom", yshift: 4, text: t, showarrow: false, font: { color: T.muted, size: 12 } });
+const nota = (x, y, t, o) => Object.assign({ x, y, text: t, showarrow: false, font: { color: T.ink2, size: 12.5 } }, o || {});
+function rotulos(items, y0, y1, alto) {
+  const ppu = alto / (y1 - y0); let prev = -1e9;
+  return items.filter(i => i.y != null).sort((a, b) => a.y - b.y).map(i => {
+    let p = (i.y - y0) * ppu; if (p - prev < 16) p = prev + 16; prev = p;
+    return nota(i.x, i.y, `<span style="color:${i.color}">●</span> ${i.text}`, { xanchor: "left", xshift: 8, yshift: p - (i.y - y0) * ppu, font: { color: i.fuerte ? T.ink : T.ink2, size: 12.5 } });
+  });
+}
+const LEY = { orientation: "h", x: 1, xanchor: "right", y: 1.02, yanchor: "bottom", font: { size: 12.5 } };
+const dibuja = (id, datos, layout) => Plotly.react(id, datos, layout, CFG);
+
+function pares(o, p) { const a = [], b = []; for (let i = 0; i < o.length; i++) if (o[i] != null && p[i] != null) { a.push(o[i]); b.push(p[i]); } return [a, b]; }
+function metricas(o, p) {
+  const [a, b] = pares(o, p), n = a.length; if (n < 10) return { n };
+  const mo = media(a), mp = media(b); let sse = 0, sst = 0, sxy = 0, syy = 0, sd = 0;
+  for (let i = 0; i < n; i++) { sse += (b[i] - a[i]) ** 2; sst += (a[i] - mo) ** 2; sxy += (a[i] - mo) * (b[i] - mp); syy += (b[i] - mp) ** 2; sd += b[i] - a[i]; }
+  if (sst === 0) return { n };
+  const r = sxy / Math.sqrt(sst * syy), alfa = Math.sqrt(syy / sst), beta = mp / mo;
+  return { n, NSE: 1 - sse / sst, KGE: 1 - Math.sqrt((r - 1) ** 2 + (alfa - 1) ** 2 + (beta - 1) ** 2), RMSE: Math.sqrt(sse / n), PBIAS: 100 * sd / (mo * n), r };
+}
+function metricasAlto(o, p) {
+  const [a, b] = pares(o, p); if (a.length < 10) return {};
+  const s = [...a].sort((x, y) => x - y), pos = (s.length - 1) * 0.9, lo = Math.floor(pos), q = s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (pos - lo);
+  const a2 = [], b2 = []; a.forEach((v, i) => { if (v >= q) { a2.push(v); b2.push(b[i]); } });
+  if (a2.length <= 10) return { n_alto: a2.length };
+  const m = metricas(a2, b2); return { n_alto: a2.length, NSE_alto: m.NSE, RMSE_alto: m.RMSE };
+}
+function metricasLluvia(o, w, u) {
+  const [a, b] = pares(o, w), n = a.length; if (n < 20) return { n };
+  const mo = media(a), mw = media(b); let sxy = 0, sxx = 0, syy = 0, mae = 0, A = 0, B = 0, C = 0;
+  for (let i = 0; i < n; i++) { sxy += (a[i] - mo) * (b[i] - mw); sxx += (a[i] - mo) ** 2; syy += (b[i] - mw) ** 2; mae += Math.abs(b[i] - a[i]);
+    if (a[i] >= u && b[i] >= u) A++; else if (a[i] < u && b[i] >= u) B++; else if (a[i] >= u && b[i] < u) C++; }
+  return { n, mo, mw, razon: mo > 0 ? mw / mo : null, r: sxy / Math.sqrt(sxx * syy), mae: mae / n,
+           POD: A + C ? A / (A + C) : null, FAR: A + B ? B / (A + B) : null, CSI: A + B + C ? A / (A + B + C) : null, nObs: A + C };
+}
+
+const S = { vista: "pron", modelo: D.meta.principal, cmodelo: D.meta.principal, todas: false, metrica: "NSE", ciclo: (D.wrf3h.find(w => w.ciclo === D.pron.ciclo) || D.wrf3h[D.wrf3h.length - 1]).ciclo, dia: "0",
+            est: Object.keys(D.verif)[0], diav: "1", umbral: 10, meses: "todos", h: "1", periodo: "todo", eciclo: "actual", eh: "1", emodelo: D.meta.principal.endsWith("wrf") ? D.meta.principal : "gb_wrf" };
+const VISTAS = [["pron", "Pronóstico"], ["archivo", "Archivo WRF"], ["lluvia", "Lluvia del WRF"], ["caudal", "Verificación del caudal"], ["expl", "Explicación"], ["acerca", "Acerca de"]];
+const RENDER = { pron: vPron, archivo: vArchivo, lluvia: vLluvia, caudal: vCaudal, expl: vExpl, acerca: vAcerca };
+function mostrar(id) {
+  S.vista = id; $("#f-h").value = S.h; $("#f-eh").value = S.eh;
+  document.querySelectorAll(".vista").forEach(v => v.classList.toggle("activa", v.id === "v-" + id));
+  document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.v === id));
+  RENDER[id]();
+}
+function opciones(sel, lista, valor) { sel.replaceChildren(...lista.map(([v, t]) => { const o = el("option", { value: v, text: t }); if (String(v) === String(valor)) o.selected = true; return o; })); }
+function cifra(k, v, u, d, menor) { const vv = el("div", { class: "v", text: v }); if (u) vv.append(" ", el("small", { text: u })); return el("div", { class: "cifra" + (menor ? " menor" : "") }, el("div", { class: "k", text: k }), vv, el("div", { class: "d", text: d || " " })); }
+function sw(c, t) { const s = el("span"), i = el("i", { class: "sw" }); i.style.background = c; s.append(i, t); return s; }
+function tabla(cab, filas, mejores, sel) {
+  const t = el("table"), th = el("tr"); cab.forEach(c => th.append(el("th", { text: c }))); t.append(el("thead", {}, th));
+  const tb = el("tbody"); filas.forEach((f, i) => { const tr = el("tr"); if (sel === i) tr.className = "sel"; f.forEach((c, j) => { const td = el("td", { text: c }); if (mejores && mejores[j] === i) td.className = "mejor"; tr.append(td); }); tb.append(tr); });
+  t.append(tb); return t;
+}
+function tablaDeGrafico(id) {
+  const gd = document.getElementById(id), tr = (gd.data || []).filter(t => t.x && t.y && !(t.meta && t.meta.sinTabla));
+  let xs = [...new Set(tr.flatMap(t => t.x.map(String)))];
+  if (xs.every(x => /^\d{4}-\d{2}-\d{2}/.test(x))) xs.sort();
+  const mapas = tr.map(t => new Map(t.x.map((x, i) => [String(x), t.y[i]])));
+  const cab = ["", ...tr.map(t => t.name || "Valor")], filas = xs.map(x => [x, ...mapas.map(m => nf(m.get(x), 2))]);
+  const csv = [cab, ...filas].map(f => f.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
+  const a = el("a", { href: URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })), download: id + ".csv", text: "Descargar CSV" });
+  return [tabla(cab, filas.slice(-600)), el("p", { class: "fuente" }, a)];
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-tabla]"); if (!b) return;
+  const caja = b.closest("figure").querySelector(".tabla"); caja.hidden = !caja.hidden;
+  if (!caja.hidden) caja.replaceChildren(...tablaDeGrafico(b.dataset.tabla));
+  b.textContent = caja.hidden ? "Tabla" : "Ocultar tabla";
+});
+function refrescaTablas(sec) { sec.querySelectorAll("button[data-tabla]").forEach(b => { const caja = b.closest("figure").querySelector(".tabla"); if (!caja.hidden) caja.replaceChildren(...tablaDeGrafico(b.dataset.tabla)); }); }
+
+function vPron() {
+  const P = D.pron, m = S.modelo, x = P.x, H = P.horizontes, atraso = Math.round((pf(D.meta.hoy) - pf(P.ciclo)) / 864e5), viejo = atraso > 1;
+  const v = [1, 2, 3].map(h => H[h][m]), dv = v.map(p => 100 * (p - x.q0) / x.q0);
+  const cambio = Math.abs(dv[2]) < 5 ? "un caudal similar al" : dv[2] > 0 ? `un ${nf(dv[2], 0)} % más que el` : `un ${nf(-dv[2], 0)} % menos que el`;
+  $("#pron-titular").textContent = viejo ? `Sin pronóstico vigente: el último es del ciclo del ${fLarga(P.ciclo)}, hace ${atraso} días`
+    : `Se pronostican ${nf(v[2], 0)} m³/s para el ${fCorta(H[3].fecha)}, ${cambio} del ${fCorta(P.ciclo)}`;
+  $("#pron-bajada").textContent = `Caudal medio diario en H0591. Pronóstico emitido con el ciclo del WRF del ${fLarga(P.ciclo)} y el caudal observado hasta ese día; modelo entrenado con ${nf(H[1].n_entrenamiento, 0)} ciclos (${H[1].entrenamiento_desde} a ${H[1].entrenamiento_hasta}).`
+    + (viejo ? " Para emitir uno nuevo hacen falta el ciclo completo del WRF y siete días seguidos con caudal válido hasta el día del ciclo." : "");
+  const caja = $("#pron-cifras"); caja.classList.toggle("viejo", viejo);
+  caja.replaceChildren(cifra(`Observado · ${fCorta(P.ciclo)}`, nf(x.q0), "m³/s", "día del ciclo", true),
+    ...[1, 2, 3].map(h => cifra(`A ${dias(h)} · ${fCorta(H[h].fecha)}`, nf(v[h - 1]), "m³/s", `${sg(Math.round(dv[h - 1]), 0)} % frente al día del ciclo`)));
+  $("#pron-refs").textContent = `Referencias para los mismos días: persistencia ${nf(H[1].pers)} m³/s; climatología ${[1, 2, 3].map(h => nf(H[h].clim)).join(", ")} m³/s. Lluvia del WRF en la cuenca: ${nf(x.prec_d1)}, ${nf(x.prec_d2)} y ${nf(x.prec_d3)} mm en los días 1, 2 y 3.`;
+
+  const q = D.q, n = q.f.length, i1 = q.q.findIndex((y, i) => i >= n - 35 && y != null), i0 = Math.max(0, Math.min(i1 < 0 ? n : i1 - 2, n - 14)), f = q.f.slice(i0), qo = q.q.slice(i0), fin = viejo ? D.meta.hoy : H[3].fecha;
+  const fClim = [...f], vClim = q.clim.slice(i0);
+  if (!viejo) for (const h of [1, 2, 3]) if (H[h].fecha > fClim[fClim.length - 1]) { fClim.push(H[h].fecha); vClim.push(H[h].clim); }
+  const tr = [{ x: fClim, y: vClim, name: "Climatología", mode: "lines", line: { color: T.serie.clim, width: 1.5 }, hovertemplate: "%{y:.1f}<extra>Climatología</extra>" },
+    { x: f, y: qo, name: "Observado", mode: "lines+markers", line: { color: T.ink, width: 2 }, marker: { size: 4, color: T.ink }, connectgaps: false, hovertemplate: "%{y:.1f}<extra>Observado</extra>" }];
+  const ymax = Math.max(...qo.filter(y => y != null), ...(viejo ? [] : v), 1) * 1.15, alto = 400 - 58, iu = ultimo(qo), ip = qo.indexOf(Math.max(...qo.filter(y => y != null)));
+  const an = [unidad("m³/s"), nota(f[ip], qo[ip], "Observado", { yshift: 12, font: { color: T.ink, size: 12.5 } })], sh = [];
+  if (!viejo) {
+    const xs = [P.ciclo, ...[1, 2, 3].map(h => H[h].fecha)], prev = [];
+    if (D.pred["1"]) D.pred["1"].c.forEach((c, i) => { if (masDias(c, 1) >= f[0] && c < P.ciclo) prev.push([masDias(c, 1), D.pred["1"][m][i]]); });
+    P.recientes.forEach(r => { if (r.ciclo < P.ciclo && r.obs[1] == null && r.pred[1]) prev.push([masDias(r.ciclo, 1), r.pred[1][m]]); });
+    tr.push({ x: xs, y: xs.map(() => x.q0), name: "Persistencia", mode: "lines", line: { color: T.serie.pers, width: 1.5 }, hovertemplate: "%{y:.1f}<extra>Persistencia</extra>" },
+      { x: prev.map(r => r[0]), y: prev.map(r => r[1]), name: "Pronósticos a 1 día de ciclos anteriores", mode: "markers", marker: { size: 7, color: T.page, line: { color: T.serie[m], width: 1.5 } }, hovertemplate: "%{y:.1f}<extra>Pronóstico a 1 día anterior</extra>" },
+      { x: xs, y: [x.q0, ...v], name: NOMBRE[m], mode: "lines+markers", line: { color: T.serie[m], width: 2.5 }, marker: { size: 9, color: T.serie[m], line: { color: T.page, width: 2 } }, hovertemplate: "%{y:.1f}<extra>" + NOMBRE[m] + "</extra>" });
+    sh.push({ type: "rect", x0: P.ciclo, x1: masDias(fin, 1), yref: "paper", y0: 0, y1: 1, fillcolor: T.wash, line: { width: 0 }, layer: "below" });
+    an.push(nota(P.ciclo, 1, "pronóstico", { yref: "paper", xanchor: "left", yanchor: "top", xshift: 4, font: { color: T.muted, size: 12 } }),
+      ...rotulos([{ x: fin, y: v[2], text: `${rot("g-pron", m)} · ${nf(v[2], 0)}`, color: T.serie[m], fuerte: true }, { x: fin, y: x.q0, text: "Persistencia", color: T.serie.pers }, { x: fin, y: H[3].clim, text: "Climatología", color: T.serie.clim }], 0, ymax, alto));
+  } else an.push(...rotulos([{ x: fClim[fClim.length - 1], y: vClim[vClim.length - 1], text: "Climatología", color: T.serie.clim }], 0, ymax, alto));
+  $("#cap-pron").textContent = `Caudal medio diario en m³/s, del ${fCorta(f[0])} al ${fCorta(fin)}.` + (viejo ? ` Último día con caudal: ${fCorta(f[iu])}.` : " Los círculos huecos son los pronósticos a 1 día emitidos por los ciclos anteriores.");
+  dibuja("g-pron", tr, base({ hovermode: "x unified", margin: { l: 44, r: viejo ? 110 : mr("g-pron") + 20, t: 24, b: 34 }, shapes: sh, annotations: an,
+    xaxis: eje({ range: [f[0], masDias(fin, 1)], hoverformat: "%a %d %b %Y" }), yaxis: eje({ range: [0, ymax] }) }));
+
+  const W = D.wrf3h.find(w => w.ciclo === S.ciclo), sumas = [0, 1, 2].map(d => W.prec.slice(8 * d, 8 * d + 8).reduce((s, p) => s + (p || 0), 0)), pmax = Math.max(...W.prec, 1) * 1.25;
+  $("#tit-wrf3h").textContent = `El WRF del ${fCorta(W.ciclo)} prevé ${nf(sumas[0] + sumas[1] + sumas[2], 0)} mm en la cuenca en tres días`;
+  $("#cap-wrf3h").textContent = `Lluvia media de la cuenca cada 3 horas, en mm.` + (W.ciclo === P.ciclo ? " Es el ciclo con el que se emitió el pronóstico de caudal." : ` El pronóstico de caudal usa el ciclo del ${fCorta(P.ciclo)}.`);
+  dibuja("g-wrf3h", [{ x: W.t, y: W.prec, type: "bar", name: "Lluvia WRF (mm en 3 h)", marker: { color: T.s1 }, hovertemplate: "%{y:.2f} mm<extra></extra>" }],
+    base({ bargap: 0.3, hovermode: "x", xaxis: eje({ hoverformat: "%a %d %b %H:%M", tickformat: "%a %d", dtick: 864e5, showgrid: false }), yaxis: eje({ range: [0, pmax] }),
+      shapes: [8, 16].map(k => ({ type: "line", x0: W.t[k - 1].slice(0, 11) + "23:30", x1: W.t[k - 1].slice(0, 11) + "23:30", yref: "paper", y0: 0, y1: 1, line: { color: T.axis, width: 1 } })),
+      annotations: [unidad("mm en 3 h"), ...[0, 1, 2].map(d => nota(W.t[8 * d + 4], 1, `día ${d + 1} · ${nf(sumas[d])} mm`, { yref: "paper", yanchor: "top" }))] }));
+  const M = D.mapa, campos = M.campos[S.ciclo];
+  const z = S.dia === "t" ? campos[0].map((fila, i) => fila.map((c, j) => c + campos[1][i][j] + campos[2][i][j])) : campos[+S.dia];
+  const zmax = Math.max(5, ...(S.dia === "t" ? z.flat() : campos.flat(2)));
+  $("#cap-mapa").textContent = `Lluvia acumulada ${S.dia === "t" ? "de los tres días" : `del día ${+S.dia + 1} (${fCorta(masDias(S.ciclo, +S.dia))})`}, en mm, sobre la malla de 3 km. Línea: cuenca de H0591 (${nf(M.cuenca.area_km2, 0)} km²).`;
+  dibuja("g-mapa", [
+    { type: "heatmap", x: M.lon, y: M.lat, z, zmin: 0, zmax, colorscale: T.seq, xgap: 1, ygap: 1, hovertemplate: "%{z:.1f} mm<extra>%{y:.2f}°, %{x:.2f}°</extra>",
+      colorbar: { title: { text: "mm", font: { color: T.ink2 } }, thickness: 10, outlinewidth: 0, tickfont: { color: T.muted } } },
+    { x: M.cuenca.lon, y: M.cuenca.lat, mode: "lines", line: { color: T.ink, width: 2 }, hoverinfo: "skip" },
+    { x: M.est.map(e => e.lon), y: M.est.map(e => e.lat), text: M.est.map(e => e.cod), mode: "markers+text", textposition: "top right", textfont: { color: T.ink, size: 12 },
+      marker: { size: 9, color: T.ink, line: { color: T.page, width: 2 }, symbol: M.est.map(e => e.tipo === "hidro" ? "triangle-up" : "circle") },
+      hovertext: M.est.map(e => `${e.cod} ${e.nombre}`), hoverinfo: "text" }],
+    base({ margin: { l: 44, r: 8, t: 8, b: 30 }, xaxis: eje({ showgrid: false, ticksuffix: "°", constrain: "domain" }), yaxis: eje({ showgrid: false, ticksuffix: "°", scaleanchor: "x", constrain: "domain" }) }));
+
+  const nt = [], nh = [], nd = [], ND = D.nivel.d || [];
+  D.nivel.t.forEach((t, i) => { if (i > 0 && (new Date(t.replace(" ", "T")) - new Date(D.nivel.t[i - 1].replace(" ", "T"))) > 5.4e6) { nt.push(D.nivel.t[i - 1].slice(0, 14) + "30"); nh.push(null); nd.push(null); } nt.push(t); nh.push(D.nivel.h[i]); nd.push(ND[i] ?? null); });
+  const hmax = Math.max(...nh.filter(y => y != null)), curva = D.meta.nivel_max_curva, conCurva = hmax > 0.6 * curva, id = nd.findIndex(y => y != null), ud = ultimo(nd);
+  const trN = [{ x: nt, y: nh, name: "Nivel válido", mode: "lines", line: { color: T.ink, width: 1.8 }, hovertemplate: "%{y:.2f} m<extra>válido</extra>" }], anN = [unidad("m")], shN = [];
+  if (id >= 0) { trN.push({ x: nt, y: nd, name: "Descartado: sensor clavado", mode: "lines", line: { color: T.muted, width: 1.8 }, hovertemplate: "%{y:.2f} m<extra>descartado</extra>" });
+    anN.push(nota(nt[Math.floor((id + ud) / 2)], nd[id], "descartado: sensor clavado", { yshift: 12, font: { color: T.muted, size: 12.5 } })); }
+  if (conCurva) { shN.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: curva, y1: curva, line: { color: T.axis, width: 1 } });
+    anN.push(nota(0, curva, `límite de la curva de descarga, ${nf(curva, 2)} m`, { xref: "paper", xanchor: "left", yanchor: "bottom", font: { color: T.muted, size: 12 } })); }
+  $("#cap-nivel").textContent = `Nivel horario del sensor automático, en metros, hora local. Último dato: ${nf(nh[ultimo(nh)], 2)} m el ${D.nivel.t[D.nivel.t.length - 1]}.`;
+  dibuja("g-nivel", trN, base({ hovermode: "x", shapes: shN, annotations: anN, xaxis: eje({ hoverformat: "%a %d %b %H:%M" }), yaxis: eje({ range: [0, Math.max(hmax, conCurva ? curva : 0) * 1.12] }) }));
+  refrescaTablas($("#v-pron"));
+}
+
+function vArchivo() {
+  const I = D.inv, EST = ["Completo", "Incompleto", "Sin pasos trihorarios", "Sin carpeta"], col = [T.suave, T.warning, T.critical, T.vacio];
+  const cuenta = [0, 0, 0, 0]; I.e.forEach(e => cuenta[e]++);
+  const total = I.f.length;
+  $("#arch-titular").textContent = `${nf(cuenta[0], 0)} de los ${nf(total, 0)} días del archivo tienen el ciclo del WRF completo`;
+  const anios = [...new Set(I.f.map(f => f.slice(0, 4)))];
+  const z = anios.map(() => Array(366).fill(null)), cd = anios.map(() => Array(366).fill(null)), porAnio = anios.map(() => [0, 0, 0, 0]);
+  I.f.forEach((f, k) => { const d = pf(f), a = anios.indexOf(f.slice(0, 4)), j = Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5);
+    z[a][j] = I.e[k]; cd[a][j] = `${fLarga(f)}<br>${EST[I.e[k]]}<br>precipitación ${I.p[k]}/26 · temperatura ${I.t[k]}/26 · humedad ${I.h[k]}/26`; porAnio[a][I.e[k]]++; });
+  const esc = []; col.forEach((c, i) => { esc.push([i / 4, c], [(i + 1) / 4, c]); });
+  const ticks = MES.map((m, i) => Math.round((Date.UTC(2024, i, 1) - Date.UTC(2024, 0, 1)) / 864e5));
+  const cal = extra => base(Object.assign({ margin: { l: 44, r: 8, t: 6, b: 28 }, xaxis: eje({ tickvals: ticks, ticktext: MES, showgrid: false }), yaxis: eje({ type: "category", autorange: "reversed", showgrid: false }) }, extra));
+  dibuja("g-cal", [{ type: "heatmap", z, y: anios, x: [...Array(366).keys()], customdata: cd, zmin: -0.5, zmax: 3.5, colorscale: esc, showscale: false, xgap: 1, ygap: 3, hovertemplate: "%{customdata}<extra></extra>", hoverongaps: false }], cal());
+  $("#arch-ley").replaceChildren(...EST.map((e, i) => sw(col[i], `${e}: ${nf(cuenta[i], 0)} días`)));
+  $("#arch-tabla").replaceChildren(tabla(["Año", "Días", ...EST], [...anios.map((a, i) => [a, nf(porAnio[i].reduce((s, n) => s + n, 0), 0), ...porAnio[i].map(n => nf(n, 0))]), ["Total", nf(total, 0), ...cuenta.map(n => nf(n, 0))]]));
+  const Q = D.q, an2 = [...new Set(Q.f.map(f => f.slice(0, 4)))], z2 = an2.map(() => Array(366).fill(null)), cd2 = an2.map(() => Array(366).fill(null));
+  Q.f.forEach((f, k) => { const d = pf(f), a = an2.indexOf(f.slice(0, 4)), j = Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5); z2[a][j] = Q.n[k] ?? 0; cd2[a][j] = `${fLarga(f)}<br>${nf(Q.n[k] ?? 0, 0)} horas válidas` + (Q.h[k] != null ? `<br>nivel medio ${nf(Q.h[k], 2)} m` : ""); });
+  dibuja("g-cob", [{ type: "heatmap", z: z2, y: an2, x: [...Array(366).keys()], customdata: cd2, zmin: 0, zmax: 24, colorscale: T.seq, xgap: 1, ygap: 3, hovertemplate: "%{customdata}<extra></extra>", hoverongaps: false,
+    colorbar: { title: { text: "horas", font: { color: T.ink2 } }, thickness: 10, outlinewidth: 0, tickvals: [0, 12, 24], tickfont: { color: T.muted } } }], cal());
+}
+
+function filtroMeses(f) { const m = +f.slice(5, 7); return S.meses === "todos" || (S.meses === "lluviosa" ? m <= 5 : m >= 6); }
+function paresLluvia(est, dia) { const d = D.verif[est].dias[dia], r = { f: [], o: [], w: [] }; d.f.forEach((f, i) => { if (filtroMeses(f)) { r.f.push(f); r.o.push(d.o[i]); r.w.push(d.w[i]); } }); return r; }
+function vLluvia() {
+  const p = paresLluvia(S.est, S.diav), m = metricasLluvia(p.o, p.w, S.umbral), est = `${S.est} ${D.verif[S.est].nombre}`;
+  if (m.mo == null) { $("#lluvia-titular").textContent = `En ${est} no hay días suficientes para comparar`; $("#lluvia-cifras").replaceChildren(); ["g-disp", "g-mes", "g-serie"].forEach(g => Plotly.purge(g)); $("#lluvia-tabla").replaceChildren(); return; }
+  $("#lluvia-titular").textContent = m.razon >= 1.1 ? `En ${S.est} el WRF pronostica ${nf(m.razon, 1)} veces la lluvia observada`
+    : m.razon <= 0.9 ? `En ${S.est} el WRF pronostica el ${nf(100 * m.razon, 0)} % de la lluvia observada` : `En ${S.est} la lluvia media del WRF coincide con la observada`;
+  $("#lluvia-cifras").replaceChildren(cifra("Lluvia media observada", nf(m.mo, 2), "mm/día", `${nf(m.n, 0)} días, ${p.f[0]} a ${p.f[p.f.length - 1]}`), cifra("Lluvia media del WRF", nf(m.mw, 2), "mm/día", `razón de medias ${nf(m.razon, 2)}`),
+    cifra("Correlación diaria", nf(m.r, 2), "", `error absoluto medio ${nf(m.mae, 2)} mm/día`), cifra(`Detección de ${S.umbral} mm o más`, nf(m.POD, 2), "", `${nf(m.nObs, 0)} días observados sobre el umbral`),
+    cifra("Falsas alarmas", nf(m.FAR, 2), "", `éxito crítico ${nf(m.CSI, 2)}`));
+  const lim = Math.max(5, ...p.o, ...p.w) * 1.05;
+  $("#cap-disp").textContent = `${est}, día de pronóstico ${S.diav}. Un punto por día, en mm.`;
+  dibuja("g-disp", [{ x: [0, lim], y: [0, lim], mode: "lines", line: { color: T.axis, width: 1 }, hoverinfo: "skip", meta: { sinTabla: true } },
+    { x: p.o, y: p.w, text: p.f.map(fLarga), mode: "markers", name: "Días", marker: { size: 8, color: T.s1, opacity: 0.6, line: { color: T.page, width: 1 } }, hovertemplate: "%{text}<br>observado %{x:.1f} mm · WRF %{y:.1f} mm<extra></extra>" }],
+    base({ margin: { l: 44, r: 16, t: 24, b: 46 }, xaxis: eje({ title: { text: "Observado (mm/día)", font: { color: T.ink2, size: 12.5 } }, range: [0, lim] }), yaxis: eje({ range: [0, lim] }),
+      annotations: [unidad("WRF (mm/día)"), nota(lim * 0.97, lim * 0.97, "pronóstico perfecto", { xanchor: "right", yanchor: "top", xshift: -4, font: { color: T.muted, size: 12 } }),
+        nota(lim * 0.03, lim * 0.93, "el WRF sobrestima", { xanchor: "left", font: { color: T.muted, size: 12 } }), nota(lim * 0.97, lim * 0.05, "el WRF subestima", { xanchor: "right", font: { color: T.muted, size: 12 } })] }));
+  const so = Array(12).fill(0), sx = Array(12).fill(0), nn = Array(12).fill(0);
+  p.f.forEach((f, i) => { const k = +f.slice(5, 7) - 1; so[k] += p.o[i]; sx[k] += p.w[i]; nn[k]++; });
+  const ks = [...Array(12).keys()].filter(k => nn[k] > 0), mm = ks.map(k => MES[k]);
+  dibuja("g-mes", [{ x: mm, y: ks.map(k => so[k] / nn[k]), type: "bar", name: "Observado", marker: { color: T.muted }, hovertemplate: "%{y:.2f} mm/día<extra>Observado</extra>" },
+    { x: mm, y: ks.map(k => sx[k] / nn[k]), type: "bar", name: "WRF", marker: { color: T.s1 }, hovertemplate: "%{y:.2f} mm/día<extra>WRF</extra>" }],
+    base({ barmode: "group", bargap: 0.35, bargroupgap: 0.08, hovermode: "x", showlegend: true, legend: LEY,
+      xaxis: eje({ type: "category", showgrid: false }), yaxis: eje({ rangemode: "tozero" }), annotations: [unidad("mm/día")] }));
+  const [fs, [os, ws]] = conHuecos(p.f, [p.o, p.w]), ymax = Math.max(...p.o, ...p.w, 1) * 1.1;
+  $("#cap-serie").textContent = `${est}, día de pronóstico ${S.diav}, en mm/día. Los tramos sin línea no tienen dato en la estación o en el WRF.`;
+  dibuja("g-serie", [{ x: fs, y: os, name: "Observado", mode: "lines", line: { color: T.ink, width: 1.6 } }, { x: fs, y: ws, name: "WRF", mode: "lines", line: { color: T.s1, width: 1.6 } }],
+    base({ hovermode: "x unified", showlegend: true, legend: LEY, xaxis: eje({ hoverformat: "%a %d %b %Y" }), yaxis: eje({ range: [0, ymax] }), annotations: [unidad("mm/día")] }));
+  $("#cap-lluvia-tabla").textContent = `${est}. POD, FAR y CSI para el umbral de ${S.umbral} mm por día.`;
+  $("#lluvia-tabla").replaceChildren(tabla(["Día de pronóstico", "Días", "Media observada", "Media WRF", "Razón de medias", "Correlación", "Error absoluto medio", "POD", "FAR", "CSI", "Días sobre el umbral"],
+    ["1", "2", "3"].map(d => { const q = paresLluvia(S.est, d), r = metricasLluvia(q.o, q.w, S.umbral); return [d, nf(r.n, 0), nf(r.mo, 2), nf(r.mw, 2), nf(r.razon, 2), nf(r.r, 2), nf(r.mae, 2), nf(r.POD, 2), nf(r.FAR, 2), nf(r.CSI, 2), nf(r.nObs, 0)]; }), null, +S.diav - 1));
+  refrescaTablas($("#v-lluvia"));
+}
+
+function rango() {
+  const P = D.pred[S.h], ult = P.c[P.c.length - 1];
+  if (S.periodo === "todo") return [P.c[0], ult];
+  if (S.periodo.startsWith("u")) return [masDias(ult, -(+S.periodo.slice(1)) + 1), ult];
+  return [S.periodo + "-01-01", S.periodo + "-12-31"];
+}
+function recorte(h) { const P = D.pred[h], [a, b] = rango(), idx = []; P.c.forEach((c, i) => { if (c >= a && c <= b) idx.push(i); }); const r = { c: idx.map(i => P.c[i]) }; for (const k of ["o", ...ORDEN, "ntr"]) r[k] = idx.map(i => P[k][i]); return r; }
+function vCaudal() {
+  const h = +S.h, R = recorte(S.h), sel = S.cmodelo, otras = ORDEN.filter(k => k !== sel && k !== "pers");
+  const claves = [...(S.todas ? otras : []), "pers", sel, "o"], xr = R.c.map(c => masDias(c, h));
+  const [x, cols] = conHuecos(xr, claves.map(k => R[k]));
+  const met = {}; for (const k of ORDEN) met[k] = Object.assign(metricas(R.o, R[k]), metricasAlto(R.o, R[k]));
+  const mejor = (campo, mayor) => { let b = -1, bv = null; ORDEN.forEach((k, i) => { const v = met[k][campo]; if (v != null && isFinite(v) && (bv == null || (mayor ? v > bv : v < bv))) { bv = v; b = i; } }); return b; };
+  const ib = mejor("NSE", true);
+  $("#caudal-titular").textContent = ib < 0 ? "No hay pronósticos verificados en el período elegido"
+    : `A ${dias(h)}, el NSE más alto es el de ${ORDEN[ib] === "pers" ? "la persistencia" : ORDEN[ib] === "clim" ? "la climatología" : NOMBRE[ORDEN[ib]]}: ${nf(met[ORDEN[ib]].NSE, 2)}` + (ORDEN[ib] !== "pers" ? `, frente a ${nf(met.pers.NSE, 2)} de la persistencia` : "");
+  $("#caudal-nota").textContent = `Verificación de origen móvil: cada mes se pronostica con modelos entrenados solo con los ciclos cuyo caudal ya se había observado, de modo que ningún pronóstico usa datos posteriores a su emisión. ${nf(R.c.length, 0)} pronósticos, de ${R.c[0] || "—"} a ${R.c[R.c.length - 1] || "—"}.`;
+  if (ib < 0) { ["g-ts", "g-hab"].forEach(g => Plotly.purge(g)); $("#caudal-tabla").replaceChildren(); return; }
+  const an = [unidad("m³/s")];
+  for (let i = 1; i < xr.length; i++) { const hueco = (pf(xr[i]) - pf(xr[i - 1])) / 864e5; if (hueco > 120) an.push(nota(masDias(xr[i - 1], Math.round(hueco / 2)), 0.5, "sin pronósticos<br>verificados", { yref: "paper", font: { color: T.muted, size: 12 } })); }
+  const ymax = Math.max(...R.o.filter(y => y != null), 1) * 1.08, estilo = k => k === "o" ? { color: T.ink, width: 2 } : k === sel ? { color: T.serie[k], width: 2 } : k === "pers" ? { color: T.muted, width: 1.5 } : { color: T.serie[k], width: 1 };
+  const tr = claves.map((k, i) => ({ x, y: cols[i], name: NOMBRE[k], mode: "lines", line: estilo(k), opacity: k === "o" || k === sel || k === "pers" ? 1 : 0.5, hovertemplate: "%{y:.1f}<extra>" + NOMBRE[k] + "</extra>" }));
+  const fin = x[x.length - 1], ro = claves.map((k, i) => ({ x: fin, y: cols[i][ultimo(cols[i])], text: rot("g-ts", k), color: estilo(k).color, fuerte: k === sel || k === "o" })).filter((r, i) => ["o", sel, "pers"].includes(claves[i]));
+  $("#cap-ts").textContent = `Caudal medio diario en m³/s. Horizonte de ${dias(h)}. Un clic sobre un día abre su explicación.` ;
+  dibuja("g-ts", tr, base({ hovermode: "x unified", margin: { l: 44, r: mr("g-ts"), t: 24, b: 34 }, annotations: [...an, ...rotulos(ro, 0, ymax, 400 - 58)],
+    xaxis: eje({ hoverformat: "%a %d %b %Y", range: [masDias(x[0], -5), masDias(fin, 5)] }), yaxis: eje({ range: [0, ymax] }) }));
+  const gd = document.getElementById("g-ts"); gd.removeAllListeners && gd.removeAllListeners("plotly_click");
+  gd.on("plotly_click", ev => { S.eciclo = masDias(String(ev.points[0].x).slice(0, 10), -h); S.eh = S.h; mostrar("expl"); });
+  $("#caudal-tabla").replaceChildren(tabla(["Configuración", "n", "NSE", "KGE", "RMSE", "Sesgo", "NSE decil", "RMSE decil"],
+    ORDEN.map(k => { const m = met[k]; return [CORTO[k] || NOMBRE[k], nf(m.n, 0), nf(m.NSE, 2), nf(m.KGE, 2), nf(m.RMSE, 1), sg(m.PBIAS, 1), nf(m.NSE_alto, 2), nf(m.RMSE_alto, 1)]; }),
+    { 2: mejor("NSE", true), 3: mejor("KGE", true), 4: mejor("RMSE", false), 6: mejor("NSE_alto", true), 7: mejor("RMSE_alto", false) }, ORDEN.indexOf(sel)));
+  $("#cap-met").textContent = `Horizonte de ${dias(h)}. RMSE en m³/s y sesgo en %; las columnas «decil» se calculan sobre el decil superior del caudal observado. En negrita, la mejor de cada columna; sombreada, la resaltada.`;
+  const campo = S.metrica, porH = ["1", "2", "3"].map(hh => { const r = recorte(hh); return Object.fromEntries(ORDEN.map(k => [k, metricas(r.o, r[k])[campo]])); });
+  const todos = porH.flatMap(o => Object.values(o)).filter(v => v != null && isFinite(v)), y0 = Math.max(-1, Math.floor((Math.min(...todos) - 0.05) * 10) / 10), xh = ["1 día", "2 días", "3 días"];
+  const linea = k => k === sel ? { color: T.serie[k], width: 2.5 } : k === "pers" ? { color: T.ink2, width: 2 } : { color: T.axis, width: 1.5 };
+  $("#tit-hab").textContent = `Cómo cae el ${campo} al alargar el horizonte`;
+  $("#cap-hab").textContent = `${campo === "NSE" ? "Eficiencia de Nash-Sutcliffe" : "Eficiencia de Kling-Gupta"}; 1 es el ajuste perfecto. El eje va de ${nf(y0, 1)} a 1.` + (estrecho("g-hab") ? " RF: random forest; GB: gradient boosting." : "");
+  dibuja("g-hab", ORDEN.map(k => ({ x: xh, y: porH.map(o => o[k] == null ? null : Math.max(o[k], y0)), name: NOMBRE[k], mode: "lines+markers", line: linea(k), marker: { size: 7, color: linea(k).color }, hovertemplate: "%{y:.2f}<extra>" + NOMBRE[k] + "</extra>" })),
+    base({ margin: { l: 44, r: mr("g-hab"), t: 24, b: 34 }, hovermode: "x", xaxis: eje({ type: "category", showgrid: false, range: [-0.25, 2.05] }), yaxis: eje({ range: [y0, 1.02] }),
+      annotations: [unidad(campo), ...rotulos(ORDEN.map(k => ({ x: "3 días", y: porH[2][k] == null ? null : Math.max(porH[2][k], y0), text: rot("g-hab", k), color: linea(k).color, fuerte: k === sel })), y0, 1.02, 340 - 58)] }));
+  refrescaTablas($("#v-caudal"));
+}
+
+function datosExpl() {
+  const h = S.eh, m = S.emodelo, F = D.meta.feats;
+  if (S.eciclo === "actual") { const P = D.pron, H = P.horizontes[h]; return { ciclo: P.ciclo, fecha: H.fecha, pred: H[m], obs: null, base: H.shap[m].base, v: F.map(f => H.shap[m].valores[f]), x: F.map(f => P.x[f]) }; }
+  const sh = D.shap[h][m], i = sh.c.indexOf(S.eciclo), P = D.pred[h], j = P.c.indexOf(S.eciclo), k = D.X.c.indexOf(S.eciclo);
+  return { ciclo: S.eciclo, fecha: masDias(S.eciclo, +h), pred: P[m][j], obs: P.o[j], base: sh.base[i], v: sh.v[i], x: k >= 0 ? D.X.v[k] : F.map(() => null) };
+}
+function vExpl() {
+  const F = D.meta.feats, E = D.meta.etiquetas, U = D.meta.unidades, sh = D.shap[S.eh][S.emodelo];
+  if (S.eciclo !== "actual" && !sh.c.includes(S.eciclo)) S.eciclo = "actual";
+  opciones($("#f-eciclo"), [["actual", `Último pronóstico · ciclo del ${D.pron.ciclo}`], ...[...sh.c].reverse().map(c => [c, c])], S.eciclo);
+  const X = datosExpl(), orden = F.map((f, i) => i).sort((a, b) => Math.abs(X.v[b]) - Math.abs(X.v[a])), top = orden.slice(0, 10), resto = orden.slice(10), p0 = orden[0];
+  $("#expl-titular").textContent = `El predictor que más ${X.v[p0] >= 0 ? "sube" : "baja"} este pronóstico es «${E[F[p0]]}», con ${sg(X.v[p0])} m³/s`;
+  $("#expl-cifras").replaceChildren(cifra(`Pronóstico · ${fCorta(X.fecha)}`, nf(X.pred), "m³/s", `ciclo del ${fLarga(X.ciclo)}, a ${dias(+S.eh)}`),
+    ...(X.obs != null ? [cifra("Observado", nf(X.obs), "m³/s", `error del pronóstico ${sg(X.pred - X.obs)} m³/s`)] : []),
+    cifra("Valor base del modelo", nf(X.base), "m³/s", "pronóstico medio en el entrenamiento", true), cifra("Suma de contribuciones", sg(X.pred - X.base), "m³/s", "", true));
+  const etq = i => `${E[F[i]]}${X.x[i] != null ? " = " + nf(X.x[i], Math.abs(X.x[i]) < 10 ? 2 : 1) + (U[F[i]] ? " " + U[F[i]] : "") : ""}`;
+  const ys = top.map(etq), vs = top.map(i => X.v[i]);
+  if (resto.length) { ys.push(`Otros ${resto.length} predictores`); vs.push(resto.reduce((s, i) => s + X.v[i], 0)); }
+  const lim = Math.max(...vs.map(Math.abs)) * 1.3 || 1;
+  const barras = (id, y, x, colores, rango, titulo) => dibuja(id, [{ type: "bar", orientation: "h", y, x, marker: { color: colores }, text: x.map(v => rango ? sg(v) : nf(v)), textposition: "outside", textfont: { color: T.ink, size: 12.5 }, cliponaxis: false, hovertemplate: "%{y}<br>%{x:.1f} m³/s<extra></extra>" }],
+    base({ margin: { l: 8, r: 34, t: 8, b: 44 }, bargap: 0.35, xaxis: eje(Object.assign({ title: { text: titulo, font: { color: T.ink2, size: 12.5 } } }, rango ? { range: [-lim, lim] } : { rangemode: "tozero" })), yaxis: eje({ autorange: "reversed", showgrid: false, tickfont: { color: T.ink2, size: 12.5 } }) }));
+  barras("g-shap", ys, vs, vs.map(v => v >= 0 ? T.red : T.s1), true, "Contribución al pronóstico (m³/s)");
+  $("#cap-shap").textContent = `${NOMBRE[S.emodelo]}. Los diez predictores con mayor contribución, con su valor en el ciclo.`;
+  $("#shap-ley").replaceChildren(sw(T.red, "Aumenta el caudal pronosticado"), sw(T.s1, "Lo reduce"));
+  const imp = F.map((f, i) => media(sh.v.map(r => Math.abs(r[i])))), o2 = F.map((f, i) => i).sort((a, b) => imp[b] - imp[a]).slice(0, 12), wrf = new Set(D.meta.vars_wrf);
+  barras("g-imp", o2.map(i => E[F[i]]), o2.map(i => imp[i]), o2.map(i => wrf.has(F[i]) ? T.s1 : T.muted), false, "Contribución absoluta media (m³/s)");
+  $("#cap-imp").textContent = `Media del valor absoluto de las contribuciones en los ${nf(sh.c.length, 0)} pronósticos verificados a ${dias(+S.eh)}.`;
+  $("#imp-ley").replaceChildren(sw(T.s1, "Predictores del WRF"), sw(T.muted, "Caudal reciente, climatología y época del año"));
+  $("#expl-tabla").replaceChildren(tabla(["Predictor", "Valor", "Unidad", "Contribución (m³/s)"], orden.map(i => [E[F[i]], nf(X.x[i], 2), U[F[i]] || "", sg(X.v[i], 2)])));
+}
+
+function vAcerca() {
+  const M = D.meta, a = $("#acerca"); if (a.childElementCount) return;
+  const sec = (t, ...ps) => { a.append(el("h3", { text: t })); ps.forEach(p => a.append(el("p", { text: p }))); };
+  sec("Qué muestra el tablero", `El tablero reúne el pronóstico de caudal medio diario del río Puyango en la estación ${M.estacion} a uno, dos y tres días, la disponibilidad del archivo del WRF operativo del INAMHI, la verificación de la lluvia pronosticada frente a las estaciones de la cuenca, la verificación de los pronósticos de caudal frente a la persistencia y la climatología, y la explicación de cada pronóstico con valores SHAP.`);
+  sec("Datos", `Las salidas del WRF se leen cada día del recurso compartido donde el INAMHI deposita los GeoTIFF trihorarios de precipitación, temperatura y humedad relativa. De cada archivo se conserva la ventana de 26 por 37 celdas de 3 km que envuelve a la cuenca (${nf(M.area_km2, 0)} km²) y las variables se agregan como media ponderada por la fracción de cada celda dentro del polígono. El archivo operativo empieza el ${M.ini_operativo}.`,
+    "El caudal se obtiene del nivel horario del sensor automático de H0591 en el Banco Nacional de Información Hidrometeorológica, promediado por día cuando hay al menos doce horas válidas y convertido con la curva de descarga Q = 22,8726·(H + 0,50)^2,34927 del informe de campo de 2024. La curva tiene validez declarada hasta mayo de 2023 y rango de 0 a 5,20 m, de modo que los caudales posteriores y los niveles por encima de ese rango heredan esa incertidumbre. La climatología es la media por día del año del caudal manual de 1965 a 2018, suavizada con una ventana de 31 días.");
+  const Hq = M.h0591 || {}, R = Hq.regla_sensor_clavado;
+  if (R) sec("Control de calidad del nivel", `Antes de promediar por día se descartan los niveles fuera del rango de ${nf(M.nivel_rango[0], 1)} a ${nf(M.nivel_rango[1], 1)} m y las horas en que el sensor queda clavado, es decir, todo tramo de ${R.horas} horas o más en el que el nivel varía ${nf(R.tolerancia_m, 2)} m o menos. Un día entra en la serie de caudal si conserva al menos ${M.horas_minimas_dia} horas válidas. En la serie actual se descartaron ${nf(Hq.horas_fuera_de_rango, 0)} horas por rango y ${nf(Hq.horas_sensor_clavado, 0)} horas por sensor clavado, lo que deja ${nf(Hq.dias_descartados_por_sensor_clavado, 0)} días sin caudal.`,
+    ...(Hq.tramos_sensor_clavado || []).map(t => `Sensor clavado del ${t.inicio} al ${t.fin}: ${nf(t.horas, 0)} horas entre ${nf(t.nivel_min, 2)} y ${nf(t.nivel_max, 2)} m.`));
+  sec("Convenciones de tiempo", "Todas las fechas están en hora local del Ecuador continental. Un ciclo del WRF se identifica por su día D y sus pasos trihorarios llevan la hora final del intervalo. El día de pronóstico 1 acumula de las 22h00 del día D−1 a las 22h00 del día D, y así sucesivamente. El pronóstico de caudal del ciclo D usa el caudal medio de ese día y estima los caudales de D+1, D+2 y D+3, por lo que el pronóstico vigente corresponde al último ciclo con el caudal del día ya completo.");
+  sec("Modelos y métricas", "Se comparan seis configuraciones: persistencia, climatología, random forest y gradient boosting de histogramas con el caudal reciente como único predictor, y los mismos dos algoritmos con los predictores del WRF añadidos. NSE y KGE miden el ajuste general (1 es perfecto; por debajo de 0 el pronóstico es peor que la media observada), RMSE la magnitud del error en m³/s y el sesgo porcentual la tendencia a sobrestimar (positivo) o subestimar (negativo). Las mismas métricas se calculan sobre el decil superior de caudales observados.");
+  sec("Verificación de la lluvia", "POD es la fracción de días con lluvia sobre el umbral que el WRF pronosticó; FAR, la fracción de días pronosticados sobre el umbral en los que no llovió tanto; CSI combina ambas. La razón de medias por encima de 1 indica sobrestimación.");
+  sec("Actualización", `Última actualización: ${M.generado}. La canalización se ejecuta en el servidor del INAMHI y regenera esta página en cada corrida; un ciclo ausente o incompleto no la detiene y queda registrado en el inventario.`);
+}
+
+function iniciar() {
+  leerTema();
+  const M = D.meta, SIG = { ok: "✓", aviso: "!", serio: "!", critico: "×" }, oks = M.avisos.filter(a => a.nivel === "ok"), resto = M.avisos.filter(a => a.nivel !== "ok");
+  $("#subtitulo").textContent = `${M.estacion} · cuenca de ${nf(M.area_km2, 0)} km² · actualizado el ${fLarga(M.generado)} a las ${M.generado.slice(11)}`;
+  $("#estado").replaceChildren(...(oks.length ? [el("li", {}, el("span", { class: "ico ok", "aria-label": "Correcto", text: SIG.ok }), el("span", { text: oks.map(a => a.texto).join(" · ") }))] : []),
+    ...resto.map(a => el("li", { class: "alerta" }, el("span", { class: "ico " + a.nivel, "aria-label": "Aviso", text: SIG[a.nivel] }), el("span", { text: a.texto }))));
+  $("#nav").replaceChildren(...VISTAS.map(([id, t]) => { const b = el("button", { role: "tab", "data-v": id, text: t }); b.addEventListener("click", () => mostrar(id)); return b; }));
+  const mods = ["gb_wrf", "rf_wrf", "gb_q", "rf_q"].map(k => [k, NOMBRE[k]]);
+  opciones($("#f-modelo"), mods, S.modelo); opciones($("#f-cmodelo"), mods, S.cmodelo);
+  opciones($("#f-emodelo"), mods.slice(0, 2), S.emodelo);
+  opciones($("#f-ciclo"), [...D.wrf3h].reverse().map(w => [w.ciclo, fLarga(w.ciclo)]), S.ciclo);
+  opciones($("#f-est"), Object.entries(D.verif).map(([k, v]) => [k, `${k} ${v.nombre}`]), S.est);
+  const an = [...new Set(D.pred["1"].c.map(c => c.slice(0, 4)))];
+  opciones($("#f-periodo"), [["todo", "Todo el período verificado"], ["u30", "Últimos 30 días"], ["u90", "Últimos 90 días"], ["u180", "Últimos 180 días"], ...an.map(a => [a, "Año " + a])], S.periodo);
+  const enlaza = (id, clave, num) => $(id).addEventListener("change", e => { S[clave] = e.target.type === "checkbox" ? e.target.checked : num ? +e.target.value : e.target.value; RENDER[S.vista](); });
+  enlaza("#f-modelo", "modelo"); enlaza("#f-ciclo", "ciclo"); enlaza("#f-dia", "dia"); enlaza("#f-est", "est"); enlaza("#f-diav", "diav"); enlaza("#f-umbral", "umbral", true); enlaza("#f-meses", "meses");
+  enlaza("#f-h", "h"); enlaza("#f-periodo", "periodo"); enlaza("#f-cmodelo", "cmodelo"); enlaza("#f-todas", "todas"); enlaza("#f-metrica", "metrica");
+  enlaza("#f-eciclo", "eciclo"); enlaza("#f-eh", "eh"); enlaza("#f-emodelo", "emodelo");
+  $("#b-tema").addEventListener("click", () => { const oscuro = getComputedStyle(document.documentElement).colorScheme.includes("dark"); document.documentElement.dataset.theme = oscuro ? "light" : "dark"; leerTema(); RENDER[S.vista](); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { leerTema(); RENDER[S.vista](); });
+  $("#pie").textContent = `Datos del WRF operativo y del Banco Nacional de Información Hidrometeorológica, INAMHI. Página generada el ${M.generado}.`;
+  mostrar("pron");
+}
+iniciar();
+</script>
+</body>
+</html>

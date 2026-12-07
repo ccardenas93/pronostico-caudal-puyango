@@ -1,0 +1,13 @@
+numpy>=1.26
+pandas>=2.2
+xarray>=2025.3
+netCDF4>=1.7
+dask>=2025.2
+rasterio>=1.4
+pyogrio>=0.10
+shapely>=2.0
+scikit-learn>=1.5
+joblib>=1.4
+plotly>=5.24
+pysmb>=1.2
+shap>=0.49
